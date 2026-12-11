@@ -1,95 +1,79 @@
-# Hollywood Car Workshop — Appointment System (PHP + MySQL)
-Live link: https://hollywoodcarworkshop.free.nf/
-## Project Overview
+# Hollywood Car Workshop
 
-**Hollywood Car Workshop** is a PHP + MySQL web application for booking car workshop appointments.  
-Clients can choose a desired mechanic based on availability for a selected date. The system enforces business rules such as **no duplicate bookings (same license + same date)** and **maximum 4 appointments per mechanic per day**.
+A car workshop appointment system built with PHP and MySQL. Clients book a service slot with one of five "Hollywood legend" mechanics, see live availability for the date they pick, and an admin manages every booking from a control room dashboard.
 
-Built using:
+**Live demo:** https://hollywoodcarworkshop.free.nf
 
-- HTML, CSS, JavaScript (AJAX)
-- PHP (server-side validation + prepared statements)
-- MySQL (database storage)
+![Home page](docs/screenshots/home.jpg)
 
-### Database Setup
+## Screenshots
 
-Run the included `setup.sql` file in phpMyAdmin or MySQL to create the database and tables.
+| Booking form | Elite mechanics |
+| --- | --- |
+| ![Booking form](docs/screenshots/booking.jpg) | ![Mechanics page](docs/screenshots/mechanics.jpg) |
 
-### Admin Login Setup
-
-Copy `admin/config.example.php` to `admin/config.php` and set your admin username and password. `config.php` is git-ignored, so your password never ends up on GitHub.
-
----
+| Help and booking rules |
+| --- |
+| ![Help page](docs/screenshots/help.jpg) |
 
 ## Features
 
-### User Panel (Client Booking)
+### Client booking
+- Two-step booking form: name, phone, licence number and address first, then **Continue Booking** opens engine number, date and mechanic.
+- Live mechanic availability over AJAX: picking a date shows the free slots left for each mechanic, and fully booked mechanics are disabled.
+- Validation on both sides: JavaScript in the browser and PHP on the server.
+- Clear success and error pages after submitting.
 
-- Appointment booking form:
-  - Client Name, Address, Phone
-  - Car License Number, Car Engine Number
-  - Appointment Date
-  - Desired Mechanic selection
-- AJAX mechanic availability:
-  - Shows free slots per mechanic
-  - Fully booked mechanics are disabled
-- Progressive form UI:
-  - Shows required fields first
-  - Expands full form after clicking **Continue Booking**
-- Validation:
-  - Client-side (JavaScript)
-  - Server-side (PHP)
+### Admin panel
+- Session-based admin login (credentials kept in a git-ignored `config.php`).
+- "Workshop Control Room" dashboard with total bookings, today's bookings and mechanic count.
+- Full appointment list with the mechanic's name (SQL JOIN).
+- Edit an appointment's date or mechanic, with the same capacity check (the appointment being edited is excluded).
 
-### Admin Panel
+### Extra pages
+- **Mechanics**: photo cards for each mechanic with their speciality and a Book Now button.
+- **Help**: FAQ accordion explaining how booking works and the rules.
 
-- Admin dashboard ("Workshop Control Room")
-- View all appointments (JOIN query shows mechanic name)
-- Edit an appointment (change date + mechanic)
-- Update appointment with mechanic capacity check (excluding current appointment)
+## Business rules
 
-### Extra Pages
+1. A car (licence number) can have only one appointment per date.
+2. Each mechanic takes at most **4 appointments per day**.
+3. A fully booked mechanic cannot be selected.
 
-- `mechanics.php` — Elite mechanics photo-card showcase
-- `help.php` — FAQ style help/rules page
+All queries use prepared statements.
 
----
+## Tech stack
 
-## Business Rules (Assignment Requirements)
+- HTML, CSS, JavaScript (AJAX with `fetch`)
+- PHP
+- MySQL
 
-1. A client cannot book more than one appointment on the same date using the same car license number.
-2. Each mechanic can handle a maximum of **4 appointments per day**.
-3. Fully booked mechanics cannot be selected.
+## Run it locally
 
-> Note: The assignment mentions “around 5 mechanics”. This project uses **5 mechanics** to match the scenario.
+1. Install XAMPP (or any PHP + MySQL setup) and copy the project into `htdocs/`.
+2. Import `setup.sql` in phpMyAdmin to create the database, tables and the five mechanics.
+3. Check the database credentials in `db.php`.
+4. Copy `admin/config.example.php` to `admin/config.php` and set your admin username and password.
+5. Open `http://localhost/<folder-name>/` in the browser. The admin panel is at `/admin/`.
 
----
-
-## Directory Structure
+## Project structure
 
 ```txt
-workshop/
 ├── admin/
-│   ├── index.php                # Admin dashboard (appointments list)
+│   ├── auth.php                 # Session guard for admin pages
+│   ├── config.example.php       # Admin credentials template
+│   ├── login.php / logout.php   # Admin sign in and out
+│   ├── index.php                # Control room (appointments list + stats)
 │   ├── edit_appointment.php     # Edit appointment form
-│   └── update_appointment.php   # Update handler + styled error page
-│
-├── css/
-│   └── styles.css               # Full site styling (Hollywood theme)
-│
-├── images/
-│   ├── background.jpg           # Main background image
-│   ├── logo.png                 # Navbar logo
-│   └── mechanics/               # Mechanic photo cards
-│       ├── walter.jpg
-│       ├── toretto.jpg
-│       ├── wick.jpg
-│       ├── wayne.jpg
-│       └── bond.jpg
-│
+│   └── update_appointment.php   # Update handler with capacity check
+├── css/styles.css               # Site styling
+├── images/                      # Background, logo, mechanic photos
+├── docs/screenshots/            # README screenshots
 ├── db.php                       # Database connection
-├── index.php                    # Home page (booking + hero)
-├── submit_appointment.php       # Appointment submission handler
-├── get_mechanic_slots.php       # AJAX endpoint (availability per date)
-├── mechanics.php                # Elite mechanics showcase page
-└── help.php                     # FAQ page (rules + instructions)
+├── index.php                    # Home page and booking form
+├── submit_appointment.php       # Booking handler
+├── get_mechanic_slots.php       # AJAX endpoint: free slots per mechanic
+├── mechanics.php                # Mechanics showcase
+├── help.php                     # FAQ and booking rules
+└── setup.sql                    # Database schema and seed data
 ```
